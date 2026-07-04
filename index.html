@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCHEDULE HARMONY</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    .add-item-btn {
+  background: rgba(255, 255, 255, 0.4);
+  border: 2px dashed #3498db;
+  color: #2c3e50;
+  font-weight: bold;
+  font-size: 18px;
+  text-align: center;
+  padding: 6px;
+  margin-top: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.add-item-btn:hover {
+  background: #ffffff;
+  border-color: #2ecc71;
+  color: #27ae60;
+  transform: scale(1.02);
+}
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(-45deg, #a1c4fd, #c2e9fb, #d4fc79, #96e6a1);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      background: rgba(163, 202, 219, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 12px;
+      width: 500px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin: 20px;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #2c3e50;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid rgba(116, 185, 255, 0.4); 
+      border-radius: 8px;
+      outline: none; 
+      background-color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
+    }
+
+    input[type="text"]:focus {
+      background: #ffffff;
+      border-color: #00d2ff !important;
+      box-shadow: 0 0 8px rgba(0, 210, 255, 0.8), 
+                  0 0 20px rgba(116, 185, 255, 0.6), 
+                  0 0 35px rgba(116, 185, 255, 0.3) !important;
+      animation: neonPulse 1.5s infinite alternate;
+    }
+
+    @keyframes neonPulse {
+      0% {
+        box-shadow: 0 0 8px rgba(0, 210, 255, 0.7), 0 0 20px rgba(116, 185, 255, 0.5), 0 0 35px rgba(116, 185, 255, 0.2);
+      }
+      100% {
+        box-shadow: 0 0 15px rgba(0, 210, 255, 1), 0 0 30px rgba(116, 185, 255, 0.8), 0 0 50px rgba(116, 185, 255, 0.5);
+      }
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 15px;
+      margin-top: 15px;
+      background-color: #51b1d6;
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #3498db;
+    }
+
+    .btn-download {
+      background-color: #2ecc71;
+      margin-top: 10px;
+    }
+
+    .btn-download:hover {
+      background-color: #27ae60;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #scheduleOutput {
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 2px dashed rgba(255, 255, 255, 0.5);
+      text-align: left;
+    }
+
+    #scheduleOutput h3, #scheduleOutput h2 {
+      margin: 5px 0;
+      text-align: center;
+    }
+
+    #scheduleList {
+      font-size: 16px;
+      margin-top: 15px;
+      padding-left: 0;
+      list-style: none;
+      line-height: 1.6;
+    }
+
+    #scheduleList li {
+      background: rgba(255, 255, 255, 0.6);
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border-left: 4px solid #3498db;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    #scheduleList li:focus {
+      background: #ffffff;
+      border-left-color: #e67e22;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .edit-tip {
+      font-size: 12px;
+      color: #555;
+      text-align: center;
+      margin-top: 5px;
+      font-style: italic;
+    }
+
+    .floating-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 1; 
+      pointer-events: none; 
+    }
+
+    .moving-item {
+      position: absolute;
+      font-size: 2.5rem; 
+      opacity: 0.45;    
+      animation: floatAndRotate 20s infinite linear;
+    }
+
+    .item1 { top: 12%; left: 8%; animation-duration: 25s; }
+    .item2 { bottom: 12%; right: 8%; animation-duration: 18s; animation-direction: reverse; }
+    .item3 { top: 75%; left: 12%; animation-duration: 22s; }
+    .item4 { top: 22%; right: 20%; animation-duration: 30s; }
+    .item5 { top: 45%; left: 5%; animation-duration: 28s; }
+    .item6 { top: 8%; right: 45%; animation-duration: 20s; animation-direction: reverse; }
+    .item7 { bottom: 20%; left: 35%; animation-duration: 24s; }
+    .item8 { bottom: 45%; right: 5%; animation-duration: 16s; }
+
+    @keyframes floatAndRotate {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(1); }
+      50% { transform: translateY(-45px) translateX(20px) rotate(180deg) scale(1.1); }
+      100% { transform: translateY(0) translateX(0) rotate(360deg) scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="floating-container">
+    <div class="moving-item item1">📅</div>
+    <div class="moving-item item2">⏰</div>
+    <div class="moving-item item3">✨</div>
+    <div class="moving-item item4">🚀</div>
+    <div class="moving-item item5">🗒️</div>
+    <div class="moving-item item6">💼</div> 
+    <div class="moving-item item7">🎯</div>
+    <div class="moving-item item8">🖥️</div>
+  </div>
+   
+  <div class="container" id="captureContainer">
+    <h1>SCHEDULE HARMONY</h1>
+
+    <label for="name">YOUR GOOD NAME:</label>
+    <input type="text" id="name" placeholder="Enter your name...">
+
+    <label for="profession">Enter your profession:</label>
+    <input type="text" id="profession" placeholder="eg: TEACHER, DEVELOPER, STUDENT">
+
+    <button id="generate">Generate Schedule</button>
+      
+    <div id="scheduleOutput" class="hidden">
+      <h3>Hi, <span id="oname"></span>!</h3>
+      <h3>Your suggested schedule:</h3>
+      <p class="edit-tip">💡 Click on any item below to edit, change time, or type something else!</p>
+      <ul id="scheduleList"></ul>
+      
+      <button id="downloadPic" class="btn-download">Save Schedule as Image</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('name').onkeyup = function() {
+      document.getElementById('oname').innerText = this.value;
+    };
+
+    document.getElementById('generate').addEventListener('click', function() {
+      const prof = document.getElementById('profession').value.trim();
+      
+      if (!prof) {
+        alert('Please enter your profession.');
+        return;
+      }
+
+      let suggestions = [];
+      
+      const isDev = /developer|software|coder|program|develop|coding/i.test(prof);
+      const isTeacher = /teacher|educator|mentor|professor|teach|school/i.test(prof);
+      const isStudent = /student|aspirant|learner|study|studying|college/i.test(prof);
+      const isDesigner = /designer|artist|ui|ux|graphics|creative|drawing/i.test(prof);
+      const isHealthcare = /doctor|nurse|medical|health|clinic|hospital|dentist/i.test(prof);
+      const isFreelancer = /freelancer|remote|upwork|fiverr|gig|consultant/i.test(prof);
+      const isFitness = /trainer|coach|fitness|gym|athlete|sports|workout/i.test(prof);
+      const isChef = /chef|baker|cook|restaurant|kitchen|catering/i.test(prof);
+
+      if (isDev) {
+        suggestions = [
+          '08:00  Wake up & quick exercise',
+          '09:00  Check emails / tickets',
+          '10:00  Coding session',
+          '12:30  Lunch break',
+          '14:00  Meeting / review',
+          '16:00  Code & test',
+          '18:00  Wrap up & plan next day'
+        ];
+      } else if (isTeacher) {
+        suggestions = [
+          '07:30  Wake up & prepare lesson plan',
+          '08:30  Arrive at school / class',
+          '10:30  Break & student check-in',
+          '12:00  Lunch & grade papers',
+          '13:00  Afternoon classes',
+          '15:00  Parent/student follow-up',
+          '17:00  Plan next day / unwind'
+        ];
+      } else if (isStudent) {
+        suggestions = [
+          '07:30  Wake up & study review',
+          '08:30  Arrive at class lectures',
+          '10:30  Short rest break',
+          '12:00  Lunch',
+          '13:00  Afternoon lecture blocks',
+          '15:00  Homework assignments',
+          '16:30  Targeted deep revisions',
+          '20:00  Plan next day tracks'
+        ];
+      } else if (isDesigner) {
+        suggestions = [
+          '09:00  Morning inspiration & coffee',
+          '09:30  Mood boarding & concept sketching',
+          '11:00  Deep focus: UI/UX & digital asset rendering',
+          '13:30  Lunch break',
+          '14:30  Client design reviews & revisions',
+          '16:30  Creative exploration & learning new styles',
+          '18:00  Export final assets & clean workspace'
+        ];
+      } else if (isHealthcare) {
+        suggestions = [
+          '06:30  Morning brief & shift handover',
+          '07:30  Patient ward rounds & updates',
+          '11:00  Consultations & checkups',
+          '13:00  Quick lunch & hydration block',
+          '14:00  Review medical reports & documentation',
+          '16:00  Afternoon patient treatments',
+          '18:30  Final check & evening shift transition'
+        ];
+      } else if (isFreelancer) {
+        suggestions = [
+          '08:30  Wake up & morning stretch',
+          '09:00  Review contract inquiries & check emails',
+          '10:00  Deep work block: High-priority client deliverables',
+          '13:00  Lunch & screen break',
+          '14:00  Administrative work (Invoicing & proposals)',
+          '15:30  Secondary work block / Client video calls',
+          '17:30  Wrap up & secure project file backups'
+        ];
+      } else if (isFitness) {
+        suggestions = [
+          '06:00  Personal morning workout & hydration',
+          '07:30  Early client personal training sessions',
+          '11:30  Meal prep & nutrition monitoring',
+          '13:00  Rest, recovery & program design tracking',
+          '15:00  Group class coaching / Content creation',
+          '18:00  Evening client tracking evaluations',
+          '20:00  Wind down & stretch session'
+        ];
+      } else if (isChef) {
+        suggestions = [
+          '08:00  Vendor inventory delivery & checking fresh stock',
+          '09:30  Mise en place (Ingredient prep & chopping)',
+          '11:30  Kitchen line safety meeting',
+          '12:00  Lunch rush service operations',
+          '15:00  Kitchen cleanup & menu testing/planning',
+          '17:30  Dinner rush prep & service operations',
+          '21:30  Station breakdown, sanitation & ordering stock'
+        ];
+      } else {
+        suggestions = [
+          '08:00  Wake up & morning routine',
+          '09:00  Start work / professional task',
+          '12:00  Lunch break',
+          '14:00  Continue task items',
+          '17:00  Wrap up & review day',
+          '19:00  Relax / personal hobbies',
+          '20:00  PLAN FOR NEXT DAY'
+        ];
+      }
+
+      const listEl = document.getElementById('scheduleList');
+      listEl.innerHTML = '';
+      
+      suggestions.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        li.contentEditable = "true";
+        listEl.appendChild(li);
+      });
+
+      const addBtn = document.createElement('div');
+      addBtn.className = 'add-item-btn';
+      addBtn.innerText = '➕ Add New Task';
+      
+      addBtn.addEventListener('click', function() {
+        const newLi = document.createElement('li');
+        newLi.textContent = '00:00  New Task Item (Click to edit)';
+        newLi.contentEditable = "true";
+        listEl.appendChild(newLi);
+      });
+      
+      listEl.appendChild(addBtn);
+
+      document.getElementById('scheduleOutput').classList.remove('hidden');
+
+      setTimeout(() => {
+        alert('Hello! Here is your schedule for today. I hope you follow your schedule properly. ALL THE BEST FOR YOUR FUTURE!');
+      }, 21000);  
+    });
+document.getElementById('downloadPic').addEventListener('click', function() {
+      const today = new Date();
+      const day = String(today.getDate()).padStart(2, '0');
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const year = today.getFullYear();
+      const formattedDate = day + '-' + month + '-' + year;
+
+      const originalTitle = document.title;
+      document.title = 'Schedule_Image_' + formattedDate;
+
+      window.print();
+
+      document.title = originalTitle;
+    });
+  </script>
+</body>
+</html>
